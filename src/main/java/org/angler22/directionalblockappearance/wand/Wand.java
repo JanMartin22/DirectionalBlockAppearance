@@ -1,6 +1,6 @@
 package org.angler22.directionalblockappearance.wand;
 
-import org.bukkit.Material;
+import org.angler22.directionalblockappearance.config.Settings;
 import org.bukkit.NamespacedKey;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -20,22 +20,17 @@ import java.util.List;
  */
 public class Wand {
     private final NamespacedKey key;
-    private final Material material;
+    private final Settings settings;
 
     /**
-     * Creates the wand helper and reads the wand item from the config (wand.item).
-     * Falls back to a golden axe if the configured item is missing or invalid.
+     * Creates the wand helper.
      *
-     * @param plugin the plugin, used for the tag key and the config
+     * @param plugin   the plugin, used for the tag key
+     * @param settings used for the wand item (wand.item)
      */
-    public Wand(Plugin plugin) {
+    public Wand(Plugin plugin, Settings settings) {
         this.key = new NamespacedKey(plugin, "wand");
-        Material m = Material.matchMaterial(plugin.getConfig().getString("wand.item", "GOLDEN_AXE"));
-        if (m != null && m.isItem() && !m.isAir()) {
-            this.material = m;
-        } else {
-            this.material = Material.GOLDEN_AXE;
-        }
+        this.settings = settings;
     }
 
     /**
@@ -44,7 +39,7 @@ public class Wand {
      * @return a new wand item
      */
     public ItemStack createWand() {
-        ItemStack itemStack = new ItemStack(material);
+        ItemStack itemStack = new ItemStack(settings.getWandMaterial());
         ItemMeta meta = itemStack.getItemMeta();
         meta.setDisplayName("DBA-Wand");
         meta.setLore(List.of("Left click: pos1", "Right click: pos2"));

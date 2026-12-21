@@ -1,5 +1,6 @@
 package org.angler22.directionalblockappearance.listener;
 
+import org.angler22.directionalblockappearance.config.Settings;
 import org.angler22.directionalblockappearance.view.ViewService;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -23,18 +24,19 @@ public class ViewListener implements Listener {
 
     private final Plugin plugin;
     private final ViewService viewService;
-    private final long teleportDelay;
+    private final Settings settings;
 
     /**
-     * Creates the view listener and reads view.teleport-delay from the config.
+     * Creates the view listener.
      *
-     * @param plugin      the plugin, used for scheduling and the config
+     * @param plugin      the plugin, used for scheduling
      * @param viewService the service that sends the fake blocks
+     * @param settings    used for the resend delay (view.teleport-delay)
      */
-    public ViewListener(Plugin plugin, ViewService viewService) {
+    public ViewListener(Plugin plugin, ViewService viewService, Settings settings) {
         this.plugin = plugin;
         this.viewService = viewService;
-        this.teleportDelay = plugin.getConfig().getLong("view.teleport-delay", 10);
+        this.settings = settings;
     }
 
     /**
@@ -92,7 +94,7 @@ public class ViewListener implements Listener {
     @EventHandler(ignoreCancelled = true)
     public void onTeleport(PlayerTeleportEvent event) {
         Player player = event.getPlayer();
-        Bukkit.getScheduler().runTaskLater(plugin, () -> viewService.resync(player), teleportDelay);
+        Bukkit.getScheduler().runTaskLater(plugin, () -> viewService.resync(player), settings.getTeleportDelay());
     }
 
     /**
@@ -103,7 +105,7 @@ public class ViewListener implements Listener {
     @EventHandler
     public void onRespawn(PlayerRespawnEvent event) {
         Player player = event.getPlayer();
-        Bukkit.getScheduler().runTaskLater(plugin, () -> viewService.resync(player), teleportDelay);
+        Bukkit.getScheduler().runTaskLater(plugin, () -> viewService.resync(player), settings.getTeleportDelay());
     }
 
     /**
@@ -117,7 +119,7 @@ public class ViewListener implements Listener {
     public void onWorldChange(PlayerChangedWorldEvent event) {
         Player player = event.getPlayer();
         viewService.clear(player);
-        Bukkit.getScheduler().runTaskLater(plugin, () -> viewService.resync(player), teleportDelay);
+        Bukkit.getScheduler().runTaskLater(plugin, () -> viewService.resync(player), settings.getTeleportDelay());
     }
 
     /**

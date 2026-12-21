@@ -1,5 +1,6 @@
 package org.angler22.directionalblockappearance.manager;
 
+import org.angler22.directionalblockappearance.config.Settings;
 import org.angler22.directionalblockappearance.model.BlockBackup;
 import org.bukkit.entity.Player;
 
@@ -10,26 +11,26 @@ import java.util.*;
  * <p>
  * Every change (one /dba set, /dba quickset or /dba clear) is one step:
  * a list of {@link BlockBackup}s with the state before the change.
- * Each player has their own history with at most maxSteps steps.
- * When it is full, the oldest step is removed.
+ * Each player has their own history with at most undo.max-steps steps.
+ * When it is full, the oldest steps are removed.
  * The history is kept until the server restarts, also when the player logs out.
  */
 public class UndoManager {
     private final Map<UUID, List<List<BlockBackup>>> history = new HashMap<>();
-    private final int maxSteps;
+    private final Settings settings;
 
     /**
      * Creates an undo manager.
      *
-     * @param maxSteps the maximum number of steps kept per player (undo.max-steps)
+     * @param settings used for the maximum number of steps kept per player (undo.max-steps)
      */
-    public UndoManager(int maxSteps) {
-        this.maxSteps = maxSteps;
+    public UndoManager(Settings settings) {
+        this.settings = settings;
     }
 
     /**
      * Saves a change as the newest step of the player.
-     * Removes the oldest step if the history is full.
+     * Removes the oldest steps if the history is too long.
      *
      * @param player the player who made the change
      * @param change the state of all changed blocks before the change
@@ -41,7 +42,7 @@ public class UndoManager {
             history.put(player.getUniqueId(), list);
         }
         list.add(change);
-        if(list.size() > maxSteps) {
+        while (!list.isEmpty() && list.size() > settings.getMaxUndoSteps()) {
             list.remove(0);
         }
     }

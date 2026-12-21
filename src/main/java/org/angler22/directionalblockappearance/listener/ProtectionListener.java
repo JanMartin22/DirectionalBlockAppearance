@@ -1,6 +1,7 @@
 package org.angler22.directionalblockappearance.listener;
 
 import org.angler22.directionalblockappearance.config.Messages;
+import org.angler22.directionalblockappearance.config.Settings;
 import org.angler22.directionalblockappearance.manager.AppearanceManager;
 import org.angler22.directionalblockappearance.model.BlockKey;
 import org.angler22.directionalblockappearance.view.ViewService;
@@ -37,37 +38,24 @@ public class ProtectionListener implements Listener {
     private final AppearanceManager manager;
     private final ViewService viewService;
     private final Plugin plugin;
-    private final boolean protectBreak;
-    private final boolean protectPlace;
-    private final boolean protectPistons;
-    private final boolean protectExplosions;
-    private final boolean protectEntities;
-    private final boolean protectFire;
-    private final boolean protectLiquids;
-    private final boolean protectNature;
     private final Messages messages;
+    private final Settings settings;
 
     /**
-     * Creates the protection listener and reads all protection switches from the config.
+     * Creates the protection listener.
      *
      * @param manager     used to check and remove DBA blocks
      * @param viewService used to resend fake blocks after a cancelled change
-     * @param plugin      the plugin, used for scheduling and the config
+     * @param plugin      the plugin, used for scheduling
      * @param messages    used for the protected and removed messages
+     * @param settings    used for the protection switches (protection.*)
      */
-    public ProtectionListener(AppearanceManager manager, ViewService viewService, Plugin plugin, Messages messages) {
+    public ProtectionListener(AppearanceManager manager, ViewService viewService, Plugin plugin, Messages messages, Settings settings) {
         this.manager = manager;
         this.viewService = viewService;
         this.plugin = plugin;
-        this.protectBreak = plugin.getConfig().getBoolean("protection.break", true);
-        this.protectPlace = plugin.getConfig().getBoolean("protection.place", true);
-        this.protectPistons = plugin.getConfig().getBoolean("protection.pistons", true);
-        this.protectExplosions = plugin.getConfig().getBoolean("protection.explosions", true);
-        this.protectEntities = plugin.getConfig().getBoolean("protection.entities", true);
-        this.protectFire = plugin.getConfig().getBoolean("protection.fire", true);
-        this.protectLiquids = plugin.getConfig().getBoolean("protection.liquids", true);
-        this.protectNature = plugin.getConfig().getBoolean("protection.nature", true);
         this.messages = messages;
+        this.settings = settings;
     }
 
     /**
@@ -127,7 +115,7 @@ public class ProtectionListener implements Listener {
             return;
         }
         Player player = event.getPlayer();
-        if (protectBreak && !player.hasPermission("dba.break")) {
+        if (settings.isProtectBreak() && !player.hasPermission("dba.break")) {
             event.setCancelled(true);
             messages.send(player, "block-protected");
             Bukkit.getScheduler().runTask(plugin, () -> viewService.resync(player));
@@ -149,7 +137,7 @@ public class ProtectionListener implements Listener {
             if (!isDba(block)) {
                 continue;
             }
-            if(protectPistons){
+            if(settings.isProtectPistons()){
                 event.setCancelled(true);
                 Bukkit.getScheduler().runTaskLater(plugin, () -> viewService.resyncAll(), 2L);
                 return;
@@ -169,7 +157,7 @@ public class ProtectionListener implements Listener {
             if (!isDba(block)) {
                 continue;
             }
-            if(protectPistons) {
+            if(settings.isProtectPistons()) {
                 event.setCancelled(true);
                 Bukkit.getScheduler().runTaskLater(plugin, () -> viewService.resyncAll(), 2L);
                 return;
@@ -186,7 +174,7 @@ public class ProtectionListener implements Listener {
      */
     @EventHandler(ignoreCancelled = true)
     public void onEntityExplode(EntityExplodeEvent event) {
-        if(protectExplosions){
+        if(settings.isProtectExplosions()){
             event.blockList().removeIf(this::isDba);
         } else {
             for(Block block : event.blockList()) {
@@ -203,7 +191,7 @@ public class ProtectionListener implements Listener {
      */
     @EventHandler(ignoreCancelled = true)
     public void onBlockExplode(BlockExplodeEvent event) {
-        if(protectExplosions){
+        if(settings.isProtectExplosions()){
             event.blockList().removeIf(this::isDba);
         } else {
             for(Block block : event.blockList()) {
@@ -221,7 +209,7 @@ public class ProtectionListener implements Listener {
      */
     @EventHandler(ignoreCancelled = true)
     public void onPlace(BlockPlaceEvent event) {
-        protect(event, event.getBlockPlaced(), protectPlace);
+        protect(event, event.getBlockPlaced(), settings.isProtectPlace());
         if (event.isCancelled() || isDba(event.getBlockAgainst())) {
             Player player = event.getPlayer();
             Bukkit.getScheduler().runTaskLater(plugin, () -> viewService.resync(player), 2L);
@@ -258,7 +246,7 @@ public class ProtectionListener implements Listener {
      */
     @EventHandler(ignoreCancelled = true)
     public void onEntityChangeBlock(EntityChangeBlockEvent event) {
-        protect(event, event.getBlock(), protectEntities);
+        protect(event, event.getBlock(), settings.isProtectEntities());
     }
 
     /**
@@ -268,7 +256,7 @@ public class ProtectionListener implements Listener {
      */
     @EventHandler(ignoreCancelled = true)
     public void onBurn(BlockBurnEvent event) {
-        protect(event, event.getBlock(), protectFire);
+        protect(event, event.getBlock(), settings.isProtectFire());
     }
 
     /**
@@ -278,7 +266,7 @@ public class ProtectionListener implements Listener {
      */
     @EventHandler(ignoreCancelled = true)
     public void onFlow(BlockFromToEvent event) {
-        protect(event, event.getToBlock(), protectLiquids);
+        protect(event, event.getToBlock(), settings.isProtectLiquids());
     }
 
     /**
@@ -288,7 +276,7 @@ public class ProtectionListener implements Listener {
      */
     @EventHandler(ignoreCancelled = true)
     public void onSpongeAbsorb(SpongeAbsorbEvent event) {
-        if (protectLiquids) {
+        if (settings.isProtectLiquids()) {
             event.getBlocks().removeIf(state -> isDba(state.getBlock()));
         } else {
             for (BlockState state : event.getBlocks()) {
@@ -304,7 +292,7 @@ public class ProtectionListener implements Listener {
      */
     @EventHandler(ignoreCancelled = true)
     public void onBucketEmpty(PlayerBucketEmptyEvent event) {
-        protect(event, event.getBlock(), protectPlace);
+        protect(event, event.getBlock(), settings.isProtectPlace());
         if (event.isCancelled()) {
             Player player = event.getPlayer();
             Bukkit.getScheduler().runTask(plugin, () -> viewService.resync(player));
@@ -320,7 +308,7 @@ public class ProtectionListener implements Listener {
     @EventHandler(ignoreCancelled = true)
     public void onMultiPlace(BlockMultiPlaceEvent event) {
         for (BlockState state : event.getReplacedBlockStates()) {
-            protect(event, state.getBlock(), protectPlace);
+            protect(event, state.getBlock(), settings.isProtectPlace());
         }
         if (event.isCancelled()) {
             Player player = event.getPlayer();
@@ -335,7 +323,7 @@ public class ProtectionListener implements Listener {
      */
     @EventHandler(ignoreCancelled = true)
     public void onLeavesDecay(LeavesDecayEvent event) {
-        protect(event, event.getBlock(), protectNature);
+        protect(event, event.getBlock(), settings.isProtectNature());
     }
 
     /**
@@ -345,7 +333,7 @@ public class ProtectionListener implements Listener {
      */
     @EventHandler(ignoreCancelled = true)
     public void onFade(BlockFadeEvent event) {
-        protect(event, event.getBlock(), protectNature);
+        protect(event, event.getBlock(), settings.isProtectNature());
     }
 
     /**
@@ -355,7 +343,7 @@ public class ProtectionListener implements Listener {
      */
     @EventHandler(ignoreCancelled = true)
     public void onForm(BlockFormEvent event) {
-        protect(event, event.getBlock(), protectNature);
+        protect(event, event.getBlock(), settings.isProtectNature());
     }
 
     /**
@@ -365,7 +353,7 @@ public class ProtectionListener implements Listener {
      */
     @EventHandler(ignoreCancelled = true)
     public void onSpread(BlockSpreadEvent event) {
-        protect(event, event.getBlock(), protectNature);
+        protect(event, event.getBlock(), settings.isProtectNature());
     }
 
     /**
@@ -375,7 +363,7 @@ public class ProtectionListener implements Listener {
      */
     @EventHandler(ignoreCancelled = true)
     public void onGrow(BlockGrowEvent event) {
-        protect(event, event.getBlock(), protectNature);
+        protect(event, event.getBlock(), settings.isProtectNature());
     }
 
     /**
@@ -385,7 +373,7 @@ public class ProtectionListener implements Listener {
      */
     @EventHandler(ignoreCancelled = true)
     public void onStructureGrow(StructureGrowEvent event) {
-        if (protectNature) {
+        if (settings.isProtectNature()) {
             event.getBlocks().removeIf(state -> isDba(state.getBlock()));
         } else {
             for (BlockState state : event.getBlocks()) {
@@ -402,7 +390,7 @@ public class ProtectionListener implements Listener {
      */
     @EventHandler(ignoreCancelled = true)
     public void onEntityBlockForm(EntityBlockFormEvent event) {
-        protect(event, event.getBlock(), protectEntities);
+        protect(event, event.getBlock(), settings.isProtectEntities());
     }
 
     /**
@@ -412,7 +400,7 @@ public class ProtectionListener implements Listener {
      */
     @EventHandler(ignoreCancelled = true)
     public void onBucketFill(PlayerBucketFillEvent event) {
-        protect(event, event.getBlock(), protectPlace);
+        protect(event, event.getBlock(), settings.isProtectPlace());
         if (event.isCancelled()) {
             Player player = event.getPlayer();
             Bukkit.getScheduler().runTask(plugin, () -> viewService.resync(player));
@@ -426,7 +414,7 @@ public class ProtectionListener implements Listener {
      */
     @EventHandler(ignoreCancelled = true)
     public void onFluidChange(FluidLevelChangeEvent e) {
-        protect(e, e.getBlock(), protectLiquids);
+        protect(e, e.getBlock(), settings.isProtectLiquids());
     }
 
     /**
@@ -443,7 +431,7 @@ public class ProtectionListener implements Listener {
             return;
         }
         Player player = e.getPlayer();
-        if (protectBreak && !player.hasPermission("dba.break")) {
+        if (settings.isProtectBreak() && !player.hasPermission("dba.break")) {
             e.setCancelled(true);
             messages.send(player, "block-protected");
             Bukkit.getScheduler().runTask(plugin, () -> viewService.resync(player));

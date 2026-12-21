@@ -1,6 +1,7 @@
 package org.angler22.directionalblockappearance.command;
 
 import org.angler22.directionalblockappearance.config.Messages;
+import org.angler22.directionalblockappearance.config.Settings;
 import org.angler22.directionalblockappearance.manager.AppearanceManager;
 import org.angler22.directionalblockappearance.manager.SelectionManager;
 import org.angler22.directionalblockappearance.manager.UndoManager;
@@ -36,8 +37,7 @@ public class AppearanceCommand implements CommandExecutor {
     private final SelectionManager selectionManager;
     private final Wand wand;
     private final UndoManager undoManager;
-    private final int selectionRange;
-    private final int maxBlocks;
+    private final Settings settings;
     private final Messages messages;
 
     /**
@@ -49,17 +49,15 @@ public class AppearanceCommand implements CommandExecutor {
      * @param wand             creates the selection wand
      * @param undoManager      stores the changes for /dba undo
      * @param messages         used for all chat messages
-     * @param selectionRange   the maximum distance for pos1, pos2 and quickset (selection.range)
-     * @param maxBlocks        the maximum selection size for set and clear (selection.max-blocks)
+     * @param settings         used for the selection limits (selection.range and selection.max-blocks)
      */
-    public AppearanceCommand(AppearanceManager manager, ViewService viewService, SelectionManager selectionManager, Wand wand, UndoManager undoManager, Messages messages, int selectionRange, int maxBlocks) {
+    public AppearanceCommand(AppearanceManager manager, ViewService viewService, SelectionManager selectionManager, Wand wand, UndoManager undoManager, Messages messages, Settings settings) {
         this.manager = manager;
         this.viewService = viewService;
         this.selectionManager = selectionManager;
         this.wand = wand;
         this.undoManager = undoManager;
-        this.selectionRange = selectionRange;
-        this.maxBlocks = maxBlocks;
+        this.settings = settings;
         this.messages = messages;
     }
 
@@ -200,9 +198,9 @@ public class AppearanceCommand implements CommandExecutor {
             return;
         }
 
-        RayTraceResult hit = player.rayTraceBlocks(selectionRange);
+        RayTraceResult hit = player.rayTraceBlocks(settings.getSelectionRange());
         if (hit == null || hit.getHitBlock() == null) {
-            messages.send(player, "look-at-block", "range", String.valueOf(selectionRange));
+            messages.send(player, "look-at-block", "range", String.valueOf(settings.getSelectionRange()));
             return;
         }
         Block block = hit.getHitBlock();
@@ -245,9 +243,9 @@ public class AppearanceCommand implements CommandExecutor {
             messages.send(player, "unknown-block", "block", args[2]);
             return;
         }
-        RayTraceResult hit = player.rayTraceBlocks(selectionRange);
+        RayTraceResult hit = player.rayTraceBlocks(settings.getSelectionRange());
         if (hit == null || hit.getHitBlock() == null || hit.getHitBlockFace() == null) {
-            messages.send(player, "look-at-block", "range", String.valueOf(selectionRange));
+            messages.send(player, "look-at-block", "range", String.valueOf(settings.getSelectionRange()));
             return;
         }
         Block block = hit.getHitBlock();
@@ -329,8 +327,8 @@ public class AppearanceCommand implements CommandExecutor {
             messages.send(player, "selection-incomplete");
             return;
         }
-        if (sel.getVolume() > maxBlocks) {
-            messages.send(player, "selection-too-large", "max", String.valueOf(maxBlocks));
+        if (sel.getVolume() > settings.getMaxBlocks()) {
+            messages.send(player, "selection-too-large", "max", String.valueOf(settings.getMaxBlocks()));
             return;
         }
 
@@ -427,8 +425,8 @@ public class AppearanceCommand implements CommandExecutor {
             messages.send(player, "selection-incomplete");
             return;
         }
-        if (sel.getVolume() > maxBlocks) {
-            messages.send(player, "selection-too-large", "max", String.valueOf(maxBlocks));
+        if (sel.getVolume() > settings.getMaxBlocks()) {
+            messages.send(player, "selection-too-large", "max", String.valueOf(settings.getMaxBlocks()));
             return;
         }
         List<BlockBackup> change = new ArrayList<>();

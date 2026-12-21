@@ -1,5 +1,6 @@
 package org.angler22.directionalblockappearance.view;
 
+import org.angler22.directionalblockappearance.config.Settings;
 import org.angler22.directionalblockappearance.manager.AppearanceManager;
 import org.angler22.directionalblockappearance.model.BlockKey;
 import org.angler22.directionalblockappearance.model.ViewBlock;
@@ -29,7 +30,7 @@ import java.util.UUID;
 public final class ViewService {
 
     private final AppearanceManager manager;
-    private final double radius;
+    private final Settings settings;
 
     private final Map<ViewMode, ViewResolver> resolvers = new HashMap<>();
     private final Map<UUID, Map<BlockKey, BlockData>> sentViews = new HashMap<>();
@@ -37,12 +38,12 @@ public final class ViewService {
     /**
      * Creates the view service.
      *
-     * @param manager the manager that holds all groups and blocks
-     * @param radius  the distance in blocks around a player in which fake blocks are updated
+     * @param manager  the manager that holds all groups and blocks
+     * @param settings used for the radius in which fake blocks are updated (view.distance)
      */
-    public ViewService(AppearanceManager manager, double radius) {
+    public ViewService(AppearanceManager manager, Settings settings) {
         this.manager = manager;
-        this.radius = radius;
+        this.settings = settings;
         resolvers.put(ViewMode.TWO_SIDED, new TwoSidedResolver());
     }
 
@@ -65,7 +66,7 @@ public final class ViewService {
 
         Location eye = player.getEyeLocation();
 
-        for (ViewBlock vb : manager.getNearby(player.getLocation(), radius)) {
+        for (ViewBlock vb : manager.getNearby(player.getLocation(), settings.getViewDistance())) {
             BlockData real = vb.getRealBlock();
             if (real == null) {
                 continue;
