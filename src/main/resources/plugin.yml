@@ -24,6 +24,7 @@ permissions:
       dba.command.quickset: true
       dba.command.clear: true
       dba.command.undo: true
+      dba.command.info: true
       dba.command.group.list: true
       dba.command.group.create: true
       dba.command.group.delete: true
@@ -40,6 +41,8 @@ permissions:
   dba.command.clear:
     default: op
   dba.command.undo:
+    default: op
+  dba.command.info:
     default: op
   dba.command.group.list:
     default: op

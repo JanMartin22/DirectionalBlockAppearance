@@ -92,6 +92,8 @@ public class AppearanceCommand implements CommandExecutor {
             handleClear(sender, args);
         } else if (args[0].equalsIgnoreCase("undo")) {
             handleUndo(sender, args);
+        } else if (args[0].equalsIgnoreCase("info")) {
+            handleInfo(sender, args);
         } else {
             messages.send(sender, "unknown-subcommand");
         }
@@ -511,6 +513,41 @@ public class AppearanceCommand implements CommandExecutor {
             viewService.update(p, false);
         }
         messages.send(player, "undo-result", "changes", String.valueOf(undone), "blocks", String.valueOf(blocks));
+    }
+
+    /**
+     * Handles /dba info.
+     * Shows the group, the position, the real block and all views
+     * of the DBA block the player is looking at.
+     *
+     * @param sender who used the command
+     * @param args   the arguments of the command
+     */
+    private void handleInfo(CommandSender sender, String[] args) {
+        if (noPermission(sender, "dba.command.info")) {
+            return;
+        }
+        if (!(sender instanceof Player player)) {
+            messages.send(sender, "only-players");
+            return;
+        }
+        RayTraceResult hit = player.rayTraceBlocks(settings.getSelectionRange());
+        if (hit == null || hit.getHitBlock() == null) {
+            messages.send(player, "look-at-block", "range", String.valueOf(settings.getSelectionRange()));
+            return;
+        }
+        Block block = hit.getHitBlock();
+        ViewBlock viewBlock = manager.getBlock(new BlockKey(block));
+        if (viewBlock == null) {
+            messages.send(player, "info-none");
+            return;
+        }
+        messages.send(player, "info-block", "group", viewBlock.getGroup().getName(),
+                "x", String.valueOf(block.getX()), "y", String.valueOf(block.getY()), "z", String.valueOf(block.getZ()),
+                "block", block.getType().name());
+        for (Map.Entry<BlockFace, BlockData> view : viewBlock.getViews().entrySet()) {
+            messages.send(player, "info-side", "side", view.getKey().name(), "block", view.getValue().getMaterial().name());
+        }
     }
 
     /**

@@ -41,6 +41,7 @@ For floors and ceilings, add the side: `/dba set windows glass up` (or `down`).
 | `/dba quickset <group> <block>` | Set the fake block on the side you are looking at | `dba.command.quickset` |
 | `/dba clear` | Remove all DBA blocks in your selection | `dba.command.clear` |
 | `/dba undo [amount]` | Undo your last changes | `dba.command.undo` |
+| `/dba info` | Show the group and sides of the block you are looking at | `dba.command.info` |
 
 **Other permissions:**
 

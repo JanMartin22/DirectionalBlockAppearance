@@ -31,7 +31,7 @@ messages: # &-color codes allowed, %placeholders% are filled in by the plugin
   no-permission: "&cNo permission"
   only-players: "&cThis command is only for players"
   unknown-subcommand: "&cUnknown subcommand"
-  usage: "&7Usage: /dba <wand|pos1|pos2|set|quickset|clear|undo|group>"
+  usage: "&7Usage: /dba <wand|pos1|pos2|set|quickset|clear|undo|info|group>"
   usage-group: "&7Usage: /dba group <create|delete|list>"
   usage-group-create: "&7Usage: /dba group create <name>"
   usage-group-delete: "&7Usage: /dba group delete <name>"
@@ -64,6 +64,10 @@ messages: # &-color codes allowed, %placeholders% are filled in by the plugin
   undo-nothing: "&7Nothing to undo"
   undo-not-a-number: "&cNot a number: %input%"
   undo-min: "&cAmount must be at least 1"
+
+  info-none: "&7This is not a DBA block"
+  info-block: "&aGroup: &f%group% &7(%x%, %y%, %z%), real block: &f%block%"
+  info-side: "&a%side% -> &f%block%"
 
   block-protected: "&cThis block is protected"
   block-removed: "&aDBA block removed"

@@ -71,6 +71,9 @@ public class AppearanceTabCompleter implements TabCompleter {
             if(sender.hasPermission("dba.command.undo")){
                 results.add("undo");
             }
+            if(sender.hasPermission("dba.command.info")){
+                results.add("info");
+            }
             if(sender.hasPermission("dba.command.pos")){
                 results.add("pos1");
             }
